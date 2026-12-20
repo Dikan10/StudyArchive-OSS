@@ -1,0 +1,19 @@
+{
+  "name": "gvu-academic-resource-library",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @gvu/api",
+    "dev:web": "npm run dev -w @gvu/web",
+    "build": "npm run build -w @gvu/api && npm run build -w @gvu/web",
+    "typecheck": "npm run typecheck -w @gvu/api && npm run typecheck -w @gvu/web",
+    "test": "npm run test -w @gvu/api",
+    "admin:create": "npm run admin:create -w @gvu/api --"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

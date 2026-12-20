@@ -1,0 +1,888 @@
+@import "tailwindcss";
+
+/* The stand-in for Rubik Distressed while it loads. The big headings are all capitals, and in capitals this font is
+   about as wide as Arial (measured: 1.02 times), so Arial at 102% breaks the lines in the same places and nothing
+   moves when the real font arrives. (next/font's own stand-in is sized from lowercase letters and came out 19% too
+   wide for capitals, which made the heading a line taller until the swap.) */
+@font-face {
+  font-family: "Display Fallback";
+  src: local("Arial");
+  size-adjust: 102%;
+}
+
+/* ------------------------------------------------------------------
+   GVU Academic Resource Library: design tokens
+   Visual language: a printed archive. Newsprint paper, black stencil
+   bands, one coral accent. Semantic roles only: components never use
+   raw colour values. Light ("day edition") and dark ("night edition")
+   are designed together and contrast-checked separately.
+
+   Coral is decorative or large (numerals, dots, graphics, 3:1) or, for
+   small text, the darker --coral-text (4.5:1). Black/ink is the primary
+   action colour. Amber and red are reserved for "flagged" and
+   "destructive" meanings.
+   ------------------------------------------------------------------ */
+:root {
+  color-scheme: light dark;
+
+  --paper: oklch(0.925 0.010 87.5);
+  --raised: oklch(0.983 0.003 0);
+  --sunken: oklch(0.892 0.013 86.8);
+  --ink: oklch(0.143 0.007 301.1);
+  --ink-2: oklch(0.328 0.011 293.5);
+  --ink-3: oklch(0.472 0.013 274.7);
+  --line: oklch(0.837 0.013 86.8);
+  --line-strong: oklch(0.624 0.012 89.8);
+  /* Boundary of an interactive control: must reach 3:1 against the surface (WCAG 1.4.11). */
+  --control-line: oklch(0.577 0.011 87.5);
+  --focus: oklch(0.143 0.007 301.1);
+
+  /* Primary action: a black pill */
+  --accent: oklch(0.143 0.007 301.1);
+  --accent-hover: oklch(0.282 0.015 296.9);
+  --accent-ink: oklch(0.925 0.010 87.5);
+  --accent-soft: oklch(0.885 0.042 25.3);
+
+  --coral: oklch(0.623 0.204 20.8);
+  --coral-text: oklch(0.497 0.175 20.5);
+
+  /* The stencil band: black with newsprint-white lettering (inverted at night) */
+  --band: oklch(0 0 0);
+  --band-ink: oklch(0.929 0.001 0);
+  --band-ink-2: oklch(0.834 0.001 0);
+  --band-ink-3: oklch(0.732 0.001 0);
+  --band-coral: oklch(0.694 0.192 19.3);
+  --band-line: oklch(0.45 0.002 0);
+  --band-control: oklch(0.62 0.002 0);
+
+  --warn-bg: oklch(0.95 0.055 88);
+  --warn-line: oklch(0.78 0.1 85);
+  --warn-ink: oklch(0.4 0.09 70);
+
+  --danger: oklch(0.47 0.16 28);
+  --danger-hover: oklch(0.4 0.15 28);
+  --danger-on: oklch(0.99 0.004 88);
+  --danger-bg: oklch(0.95 0.03 28);
+  --danger-ink: oklch(0.42 0.15 28);
+
+  --scrim: oklch(0.12 0.01 300 / 0.6);
+  --image-outline: oklch(0 0 0 / 0.1);
+  --tear-rim: oklch(0.99 0.004 88);
+
+  /* Soft lift under black pills, as in the reference */
+  --pill-shadow: 0 6px 12px -5px oklch(0.1 0.01 300 / 0.45);
+
+  --radius-pill: 999px;
+  --radius-box: 2px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 140ms;
+  --dur-ui: 180ms;
+  --dur-enter: 460ms;
+
+  /* Seamless torn-paper edge tiles, used as CSS masks (generated, deterministic) */
+  --tear-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 44' preserveAspectRatio='none'%3E%3Cpath d='M0 0H720V11.6L720.0 11.6L712.9 13.0L705.9 13.5L698.8 16.7L691.8 18.6L684.7 15.6L677.6 14.6L670.6 8.3L663.5 12.6L656.5 12.3L649.4 14.5L642.4 6.3L635.3 7.8L628.2 12.8L621.2 13.1L614.1 22.0L607.1 12.3L600.0 19.5L592.9 17.1L585.9 18.6L578.8 20.2L571.8 23.5L564.7 18.0L557.6 21.4L550.6 25.2L543.5 26.3L536.5 21.7L529.4 22.4L522.4 19.6L515.3 25.5L508.2 24.6L501.2 16.9L494.1 16.2L487.1 23.9L480.0 17.3L472.9 20.1L465.9 17.4L458.8 23.8L451.8 20.0L444.7 24.1L437.6 15.1L430.6 18.1L423.5 18.5L416.5 17.0L409.4 20.4L402.4 18.9L395.3 17.0L388.2 13.0L381.2 21.9L374.1 16.1L367.1 25.1L360.0 22.6L352.9 19.4L345.9 22.0L338.8 20.9L331.8 24.6L324.7 14.7L317.6 14.2L310.6 19.3L303.5 25.6L296.5 26.7L289.4 18.1L282.4 26.7L275.3 22.5L268.2 20.8L261.2 16.5L254.1 19.8L247.1 11.0L240.0 12.1L232.9 17.7L225.9 17.6L218.8 9.3L211.8 12.0L204.7 16.5L197.6 12.0L190.6 16.6L183.5 15.8L176.5 15.1L169.4 8.9L162.4 10.6L155.3 11.3L148.2 6.3L141.2 13.3L134.1 11.9L127.1 13.1L120.0 11.9L112.9 10.6L105.9 9.8L98.8 15.7L91.8 15.1L84.7 11.8L77.6 17.5L70.6 13.8L63.5 14.5L56.5 17.4L49.4 17.1L42.4 11.5L35.3 16.8L28.2 19.7L21.2 15.1L14.1 14.1L7.1 12.2L0.0 11.6Z'/%3E%3C/svg%3E");
+  --tear-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 44' preserveAspectRatio='none'%3E%3Cpath d='M0 0H720V24.1L720.0 24.1L712.9 30.8L705.9 29.6L698.8 27.6L691.8 33.2L684.7 31.1L677.6 34.5L670.6 33.4L663.5 31.0L656.5 30.4L649.4 32.7L642.4 27.2L635.3 32.0L628.2 33.5L621.2 28.7L614.1 29.5L607.1 33.9L600.0 32.8L592.9 34.2L585.9 31.5L578.8 26.6L571.8 24.6L564.7 26.6L557.6 26.7L550.6 29.5L543.5 29.9L536.5 24.5L529.4 23.1L522.4 26.3L515.3 24.5L508.2 31.2L501.2 25.9L494.1 25.6L487.1 24.1L480.0 28.9L472.9 28.3L465.9 23.4L458.8 30.6L451.8 25.5L444.7 32.7L437.6 25.0L430.6 32.8L423.5 24.8L416.5 26.3L409.4 25.0L402.4 24.6L395.3 25.5L388.2 18.2L381.2 23.2L374.1 23.9L367.1 20.1L360.0 19.9L352.9 24.0L345.9 18.7L338.8 18.5L331.8 20.2L324.7 23.1L317.6 15.3L310.6 18.5L303.5 24.7L296.5 18.5L289.4 20.0L282.4 29.2L275.3 26.9L268.2 30.5L261.2 24.8L254.1 27.3L247.1 27.8L240.0 28.7L232.9 22.1L225.9 25.5L218.8 22.5L211.8 21.3L204.7 23.8L197.6 23.0L190.6 26.6L183.5 20.2L176.5 19.5L169.4 20.8L162.4 18.3L155.3 23.4L148.2 20.7L141.2 27.1L134.1 29.5L127.1 31.3L120.0 24.0L112.9 31.9L105.9 30.1L98.8 33.4L91.8 32.6L84.7 30.9L77.6 24.2L70.6 31.3L63.5 25.2L56.5 28.2L49.4 29.7L42.4 30.5L35.3 30.3L28.2 30.3L21.2 27.8L14.1 27.3L7.1 24.4L0.0 24.1Z'/%3E%3C/svg%3E");
+
+  /* Newsprint grain: faint veins, as in the reference paper (decorative, light-on-paper only) */
+  --paper-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='720'%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0085 0.012' numOctaves='5' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .14 .34 .14 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: oklch(0.162 0.006 300.9);
+    --raised: oklch(0.239 0.011 293.2);
+    --sunken: oklch(0.199 0.010 294.6);
+    --ink: oklch(0.934 0.010 87.5);
+    --ink-2: oklch(0.824 0.010 87.5);
+    --ink-3: oklch(0.706 0.009 91.5);
+    --line: oklch(0.288 0.011 293.4);
+    --line-strong: oklch(0.472 0.010 301.2);
+    --control-line: oklch(0.614 0.011 299.1);
+    --focus: oklch(0.934 0.010 87.5);
+
+    --accent: oklch(0.934 0.010 87.5);
+    --accent-hover: oklch(1 0 0);
+    --accent-ink: oklch(0.143 0.007 301.1);
+    --accent-soft: oklch(0.270 0.047 12.2);
+
+    --coral: oklch(0.694 0.192 19.3);
+    --coral-text: oklch(0.737 0.162 17.3);
+
+    /* Inverted at night: a newsprint band on the dark page */
+    --band: oklch(0.925 0.010 87.5);
+    --band-ink: oklch(0.111 0.010 301.7);
+    --band-ink-2: oklch(0.292 0.009 295.0);
+    --band-ink-3: oklch(0.409 0.012 292.4);
+    --band-coral: oklch(0.524 0.181 20.7);
+    --band-line: oklch(0.72 0.012 87.5);
+    --band-control: oklch(0.52 0.012 87.5);
+
+    --warn-bg: oklch(0.3 0.05 85);
+    --warn-line: oklch(0.52 0.09 85);
+    --warn-ink: oklch(0.88 0.1 88);
+
+    --danger: oklch(0.72 0.15 28);
+    --danger-hover: oklch(0.78 0.13 28);
+    --danger-on: oklch(0.2 0.02 28);
+    --danger-bg: oklch(0.3 0.06 28);
+    --danger-ink: oklch(0.84 0.1 28);
+
+    --scrim: oklch(0.05 0.01 300 / 0.7);
+    --image-outline: oklch(1 0 0 / 0.12);
+    --tear-rim: oklch(0.93 0.01 88 / 0.4);
+    --pill-shadow: 0 6px 14px -6px oklch(0 0 0 / 0.7);
+  }
+}
+
+@theme inline {
+  /* The first names are set by next/font in layout.tsx (--font-orbitron and the rest). */
+  --font-sans: var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-rubik), "Display Fallback", var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
+  --font-numeral: var(--font-chango), var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
+  --font-tag: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-paper: var(--paper);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-control-line: var(--control-line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-coral: var(--coral);
+  --color-coral-text: var(--coral-text);
+  --color-band: var(--band);
+  --color-band-ink: var(--band-ink);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-line: var(--warn-line);
+  --color-warn-ink: var(--warn-ink);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-ink: var(--danger-ink);
+}
+
+/* Layer order lets Tailwind utilities override these component styles. */
+@layer base {
+/* ------------------------------ Base ------------------------------ */
+html {
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 6rem;
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--paper);
+  background-image: var(--paper-veins);
+  background-size: 720px 720px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: 0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: break-word;
+}
+/* The grain is a light-on-paper effect: it is dropped at night and in forced-colours mode. */
+@media (prefers-color-scheme: dark) { body { background-image: none; } }
+@media (forced-colors: active) { body { background-image: none; } }
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+}
+
+a { color: var(--ink); text-underline-offset: 0.22em; text-decoration-thickness: 1.5px; }
+@media (hover: hover) { a:hover { color: var(--coral-text); } }
+
+img { max-width: 100%; }
+button { font: inherit; }
+strong, b { font-weight: 700; }
+
+/* Layered z-index scale */
+:root { --z-header: 20; --z-toast: 40; --z-dialog: 50; }
+
+/* Type sizes for everything that is not a heading. Two steps: 14px for labels, hints, captions and chips,
+   16px for what you read or press. Nothing that carries information is smaller than 14px. */
+:root { --fs-small: 0.875rem; --fs-base: 1rem; }
+}
+
+@layer components {
+/* ---------------------------- Typography ---------------------------- */
+/* Rubik Distressed, Chango and Anton ship one weight: never let the browser fake a bold. */
+.type-display, .type-h1, .type-h2, .type-numeral, .type-tag { font-weight: 400; font-synthesis: none; }
+
+/* Stencil display: short headings only (the distressed texture needs size to stay legible). */
+.type-display {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 0.9rem + 5.6vw, 5.25rem);
+  line-height: 1.14;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.type-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 1.2rem + 2.8vw, 3.25rem);
+  line-height: 1.16;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.type-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+/* Titles that come from people (resource names) stay in the readable face. */
+.type-title {
+  font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2rem);
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.type-h3 { font-size: 1rem; line-height: 1.45; font-weight: 600; letter-spacing: 0.01em; }
+.type-body { max-width: 62ch; text-wrap: pretty; }
+.type-lead { font-size: clamp(1rem, 0.9rem + 0.55vw, 1.3125rem); line-height: 1.6; text-wrap: balance; }
+.type-small { font-size: var(--fs-small); line-height: 1.55; }
+.type-eyebrow {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.type-code {
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* Course-code tag: white condensed capitals on a black rounded rectangle (Anton). */
+.type-tag {
+  display: inline-block;
+  font-family: var(--font-tag);
+  font-size: var(--fs-base);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.5rem 0.25rem;
+  border-radius: 0.35rem;
+  background: var(--ink);
+  color: var(--paper);
+  white-space: nowrap;
+}
+/* Giant numerals: Chango, coral, decorative. */
+.type-numeral {
+  font-family: var(--font-numeral);
+  font-size: clamp(3.75rem, 2rem + 7vw, 7rem);
+  line-height: 1;
+  color: var(--coral);
+  letter-spacing: -0.01em;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+
+.text-muted { color: var(--ink-2); }
+.text-subtle { color: var(--ink-3); }
+
+/* ------------------------------ Layout ------------------------------ */
+.page-container {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 40rem) { .page-container { padding-inline: 1.5rem; } }
+@media (min-width: 64rem) { .page-container { padding-inline: 2rem; } }
+
+.section { padding-block: 2.5rem; }
+@media (min-width: 48rem) { .section { padding-block: 4rem; } }
+
+/* Newspaper rules: a hairline, and a double rule (two thin lines 3px apart) */
+.rule-top { border-top: 1px solid var(--line-strong); }
+.rule-double { height: 5px; border-block: 1px solid var(--ink); }
+
+/* Square, 2px-ink box */
+.card { border: 2px solid var(--ink); border-radius: var(--radius-box); background: transparent; }
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: -6rem;
+  z-index: var(--z-dialog);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus { top: 1rem; }
+
+/* ------------------------------ Masthead ------------------------------ */
+/* Header rules: one line above, a double rule below (as in the reference). */
+.masthead {
+  border-top: 2px solid var(--ink);
+  background-color: var(--paper);
+  background-image: var(--paper-veins);
+  background-size: 720px 720px;
+  z-index: var(--z-header);
+}
+@media (prefers-color-scheme: dark) { .masthead { background-image: none; } }
+/* Stick to the top only where there is room: a tall sticky header can hide focused content at small sizes. */
+@media (min-width: 48rem) and (min-height: 40rem) { .masthead { position: sticky; top: 0; } }
+
+/* Logo: the supplied StudyArchive wordmark, traced to vector and drawn in the current ink colour, so it is black on
+   paper and newsprint-white at night. Sized by height; the width follows the artwork's proportions. */
+.logo-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  margin-inline-start: -0.25rem; /* the artwork lines up with the page's left edge; the padding keeps the focus ring clear */
+  text-decoration: none;
+  color: var(--ink);
+}
+.logo-mark {
+  display: block;
+  height: 1.875rem;
+  width: auto;
+  aspect-ratio: 1002.3 / 173.6;
+  fill: currentColor;
+  overflow: visible;
+}
+@media (min-width: 40rem) { .logo-mark { height: 2.25rem; } }
+.logo-mark-footer { height: 1.75rem; }
+/* The logo does not react to the pointer: it is the way home, not a button. This rule only keeps the general link
+   hover colour from reaching it. */
+@media (hover: hover) {
+  .logo-link:hover { color: var(--ink); }
+}
+
+/* Nav links: plain text separated by bullets */
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  font-size: var(--fs-base);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-decoration: none;
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.5rem;
+  bottom: 0.5rem;
+  height: 2px;
+  background: var(--coral);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+@media (hover: hover) { .nav-link:hover { color: var(--ink); } .nav-link:hover::after { transform: scaleX(1); } }
+.nav-link[aria-current="page"] { font-weight: 700; }
+.nav-link[aria-current="page"]::after { transform: scaleX(1); background: var(--ink); }
+.nav-dot { color: var(--ink); font-size: 0.75rem; line-height: 1; user-select: none; }
+
+
+/* ----------------------------- Stencil band ----------------------------- */
+/* Black band (white at night) carrying the distressed headline. Colours are re-pointed so everything
+   inside uses the ordinary tokens. */
+.band {
+  --ink: var(--band-ink);
+  --ink-2: var(--band-ink-2);
+  --ink-3: var(--band-ink-3);
+  --paper: var(--band);
+  --line: var(--band-line);
+  --control-line: var(--band-control);
+  --focus: var(--band-ink);
+  --coral: var(--band-coral);
+  --accent: var(--band-ink);
+  --accent-ink: var(--band);
+  --accent-hover: var(--band-ink-2);
+  background: var(--band);
+  color: var(--band-ink);
+}
+.band a { color: var(--band-ink); }
+@media (hover: hover) { .band a:hover { color: var(--band-ink); } }
+
+/* The same inversion, applied to a hovered or focused index row */
+@media (hover: hover) {
+  .index-row:hover {
+    --ink: var(--band-ink);
+    --ink-2: var(--band-ink-2);
+    --ink-3: var(--band-ink-3);
+    --paper: var(--band);
+    --coral: var(--band-coral);
+    --coral-text: var(--band-coral);
+    background: var(--band);
+    color: var(--band-ink);
+  }
+}
+
+.stencil-band {
+  padding-block: clamp(1.5rem, 1rem + 3vw, 3.25rem);
+  text-align: center;
+  position: relative;
+}
+.stencil-band .type-display { color: var(--band-ink); margin: 0; }
+
+/* Rolling phrase: the headline keeps flipping. Three phrases share one grid cell so the line never changes height.
+   Each one holds for 3.5 s, then swaps over 450 ms: the old phrase leaves upward as the next arrives from below. The
+   three run the same 10.5 s cycle, offset by one turn each. With reduced motion nothing moves and the first phrase
+   shows. Plain CSS, no JavaScript. */
+.roll { display: inline-grid; overflow: hidden; vertical-align: top; padding-block: 0.06em; margin-block: -0.06em; }
+.roll-item { grid-area: 1 / 1; display: block; }
+.roll-item:not(:first-child) { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  /* ".roll .roll-item" is as specific as the hiding rule above and comes later, so the phrases that are waiting their turn are drawn. */
+  .roll .roll-item { visibility: visible; animation: roll 10.5s var(--ease-in-out) infinite both; }
+  .roll .roll-item:nth-child(1) { animation-delay: -10.5s; } /* starts on its first phrase */
+  .roll .roll-item:nth-child(2) { animation-delay: -7s; }
+  .roll .roll-item:nth-child(3) { animation-delay: -3.5s; }
+}
+@keyframes roll {
+  0%, 29% { transform: translateY(0); }
+  33.33% { transform: translateY(-110%); }
+  33.34%, 95.7% { transform: translateY(110%); }
+  100% { transform: translateY(0); }
+}
+
+/* ------------------------------ Halftone strip ------------------------------ */
+/* On phones the strip is a slim ribbon, so the colleges list (the other main way in) reaches the first screen. */
+.tear-band { position: relative; height: 4.5rem; --tear-h: 1.75rem; margin-top: 1rem; }
+@media (min-width: 40rem) {
+  .tear-band { height: clamp(7.5rem, 4rem + 14vw, 14rem); --tear-h: 2.75rem; margin-top: clamp(2rem, 1rem + 4vw, 4rem); }
+}
+.tear-rim, .tear-art { position: absolute; inset: 0; }
+.tear-rim {
+  background: var(--tear-rim);
+  -webkit-mask: var(--tear-b) bottom / 720px var(--tear-h) repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear-h)) no-repeat;
+  mask: var(--tear-b) bottom / 720px var(--tear-h) repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear-h)) no-repeat;
+}
+.tear-art {
+  background: var(--band);
+  overflow: hidden;
+  -webkit-mask: var(--tear-a) bottom / 720px var(--tear-h) repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear-h)) no-repeat;
+  mask: var(--tear-a) bottom / 720px var(--tear-h) repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear-h)) no-repeat;
+}
+.tear-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--band-ink);
+  -webkit-mask: url("/halftone.svg") center / cover no-repeat;
+  mask: url("/halftone.svg") center / cover no-repeat;
+}
+
+/* ------------------------------ Controls ------------------------------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.375rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-base);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition-property: transform, background-color, border-color, color, opacity, box-shadow;
+  transition-duration: var(--dur-press);
+  transition-timing-function: var(--ease-out);
+}
+@media (min-width: 48rem) and (pointer: fine) { .btn { min-height: 2.5rem; } }
+.btn:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(0.96); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+
+.btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: var(--pill-shadow); }
+.btn-secondary { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn-ghost { background: transparent; color: var(--ink); border-color: transparent; }
+.btn-danger { background: var(--danger); color: var(--danger-on); box-shadow: var(--pill-shadow); }
+.btn-primary:visited { color: var(--accent-ink); }
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); color: var(--accent-ink); transform: translateY(-1px); }
+  .btn-primary:hover:not(:disabled):active { transform: scale(0.96); }
+  .btn-secondary:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+  .btn-ghost:hover:not(:disabled) { background: var(--sunken); color: var(--ink); }
+  .btn-danger:hover:not(:disabled) { background: var(--danger-hover); color: var(--danger-on); }
+}
+/* A full-width button may wrap a long label onto two lines instead of pushing the page wider than a small phone. */
+.btn-block { width: 100%; white-space: normal; text-align: center; }
+/* The button for the page you are on (the Upload link on the Upload page) is filled, like a selected filter. */
+.btn-secondary[aria-current="page"] { background: var(--ink); color: var(--paper); }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) var(--ease-out);
+}
+.icon-btn:active:not(:disabled) { transform: scale(0.96); }
+.icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+@media (hover: hover) { .icon-btn:hover:not(:disabled) { background: var(--sunken); color: var(--ink); } }
+
+.field { display: grid; gap: 0.5rem; }
+.field-label { font-size: var(--fs-small); font-weight: 600; letter-spacing: 0.03em; color: var(--ink); }
+.field-hint { font-size: var(--fs-small); line-height: 1.55; color: var(--ink-2); }
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--danger-ink);
+}
+.required-mark { color: var(--danger-ink); margin-inline-start: 0.125rem; }
+
+/* Pill fields on a near-white fill, with a boundary that reaches 3:1 */
+.input, .select, .textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 2px solid var(--control-line);
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem; /* 16px prevents iOS focus zoom */
+  line-height: 1.4;
+  transition: border-color var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out);
+}
+.textarea { min-height: 6.5rem; resize: vertical; border-radius: 1.25rem; padding: 0.75rem 1.125rem; }
+.select {
+  appearance: none;
+  padding-inline-end: 2.75rem;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 256 256' fill='none' stroke='%23777' stroke-width='24' stroke-linecap='round' stroke-linejoin='round'><polyline points='208 96 128 176 48 96'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 1.125rem center;
+}
+.input::placeholder, .textarea::placeholder { color: var(--ink-3); opacity: 1; }
+.input[aria-invalid="true"], .select[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: var(--danger); }
+.input:disabled, .select:disabled, .textarea:disabled { opacity: 0.55; cursor: not-allowed; background: var(--sunken); }
+.input:focus-visible, .select:focus-visible, .textarea:focus-visible { outline-offset: 2px; border-color: var(--ink); }
+@media (hover: hover) { .input:hover:not(:disabled), .select:hover:not(:disabled), .textarea:hover:not(:disabled) { border-color: var(--ink); } }
+.input[type="file"] { border-radius: 1.25rem; padding-block: 0.5rem; }
+
+/* Search pill: a wide pill field with a round black button beside it */
+.search-pill { display: flex; align-items: center; gap: 0.75rem; }
+.search-pill .input { flex: 1; min-width: 0; }
+.btn-round {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--pill-shadow);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) var(--ease-out);
+}
+.btn-round:active { transform: scale(0.94); }
+@media (hover: hover) { .btn-round:hover { background: var(--accent-hover); transform: translateY(-1px); } .btn-round:hover:active { transform: scale(0.94); } }
+
+/* Segmented radio group, native radios underneath */
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 2px solid var(--control-line);
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  cursor: pointer;
+  transition: border-color var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out);
+}
+.choice input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
+.choice:has(input:checked) { border-color: var(--ink); background: var(--accent-soft); }
+.choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.choice .choice-mark {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  border: 2px solid var(--control-line);
+  background: var(--raised);
+  display: grid;
+  place-items: center;
+}
+.choice:has(input:checked) .choice-mark { border-color: var(--ink); }
+.choice:has(input:checked) .choice-mark::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--coral);
+}
+
+/* Chips: outlined pills. Status variants carry an icon and text, never colour alone. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.75rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--control-line);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.chip-accent { background: var(--accent-soft); border-color: transparent; color: var(--ink); }
+.chip-warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-ink); }
+.chip-danger { background: var(--danger-bg); border-color: transparent; color: var(--danger-ink); }
+
+/* Notices */
+.notice {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.875rem 1.125rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-box);
+  background: var(--raised);
+  font-size: var(--fs-base);
+}
+.notice-warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-ink); }
+.notice-danger { background: var(--danger-bg); border-color: var(--danger); color: var(--danger-ink); }
+.notice-info { background: var(--accent-soft); border-color: transparent; color: var(--ink); }
+
+/* ------------------------------ Lists ------------------------------ */
+/* Rows bleed 0.75rem past the text edge so the inverted hover reads as a block; the rules bleed with them. */
+.index-list { list-style: none; margin: 0 -0.75rem; padding: 0; border-top: 2px solid var(--ink); }
+.index-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 1rem 0.75rem;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  transition: background-color var(--dur-press) var(--ease-out), color var(--dur-press) var(--ease-out);
+}
+.index-row .row-link { color: var(--ink); font-weight: 600; text-decoration: none; }
+@media (hover: hover) { .index-row .row-link:hover { color: var(--ink); } }
+.index-row .row-link::after { content: ""; position: absolute; inset: 0; } /* whole row is the hit area */
+.index-row .row-arrow { color: var(--ink); transition: transform var(--dur-ui) var(--ease-out); }
+@media (hover: hover) { .index-row:hover .row-arrow { transform: translateX(4px); color: var(--coral); } }
+.index-row .row-link:focus-visible { outline: none; }
+.index-row:has(.row-link:focus-visible) {
+  --ink: var(--band-ink);
+  --ink-2: var(--band-ink-2);
+  --ink-3: var(--band-ink-3);
+  --paper: var(--band);
+  --coral: var(--band-coral);
+  --coral-text: var(--band-coral);
+  background: var(--band);
+  color: var(--band-ink);
+  outline: 3px solid var(--band-ink);
+  outline-offset: -6px;
+}
+.index-row .row-action { position: relative; z-index: 1; }
+
+/* Tabs-as-links (filters): outlined pills; the current one is filled */
+.filter-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--control-line);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: background-color var(--dur-press) var(--ease-out), color var(--dur-press) var(--ease-out), border-color var(--dur-press) var(--ease-out);
+}
+@media (hover: hover) { .filter-link:hover { border-color: var(--ink); background: var(--sunken); color: var(--ink); } }
+.filter-link[aria-current="true"], .filter-link[aria-current="page"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+@media (hover: hover) {
+  .filter-link[aria-current="true"]:hover, .filter-link[aria-current="page"]:hover { background: var(--ink); color: var(--paper); }
+}
+
+/* ---------------------------- Dialog (native) ---------------------------- */
+dialog.dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-box);
+  background: var(--paper);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 28px 56px -20px oklch(0.1 0.01 300 / 0.5);
+}
+dialog.dialog::backdrop { background: var(--scrim); }
+dialog.dialog[open] {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete;
+}
+dialog.dialog:not([open]) { opacity: 0; transform: scale(0.96); }
+@starting-style { dialog.dialog[open] { opacity: 0; transform: scale(0.96); } }
+dialog.dialog::backdrop { transition: background-color 200ms var(--ease-out), display 200ms allow-discrete, overlay 200ms allow-discrete; }
+@starting-style { dialog.dialog[open]::backdrop { background-color: transparent; } }
+
+/* ------------------------------ Loading ------------------------------ */
+.skeleton {
+  display: block;
+  border-radius: var(--radius-box);
+  background: var(--sunken);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    background: linear-gradient(100deg, var(--sunken) 30%, var(--line) 50%, var(--sunken) 70%);
+    background-size: 220% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+  @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+}
+
+.spinner {
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spinner { animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+}
+
+.progress { height: 0.75rem; border-radius: 999px; background: var(--raised); overflow: hidden; border: 2px solid var(--ink); }
+.progress > span { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: left; transition: transform var(--dur-ui) linear; }
+
+/* ------------------------------ Motion ------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { animation: reveal var(--dur-enter) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+  @keyframes reveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .toast-in { animation: toast-in 260ms var(--ease-out) both; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+  .viewer-page { animation: fade-in 200ms var(--ease-out) both; }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+}
+
+/* Every animation above is inside "no-preference", so with reduced motion nothing moves. The short colour and
+   press transitions are cut as well. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}
+
+/* Document images get a faint neutral outline for consistent edge depth */
+.doc-image { outline: 1px solid var(--image-outline); outline-offset: -1px; }
+
+/* ------------------------------ Reader ------------------------------ */
+/* The reader page scrolls the whole document under a toolbar that sticks to the top, so the site header stops
+   sticking there. */
+body:has([data-reader]) .masthead { position: static; }
+.reader-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--z-header) - 1);
+  background-color: var(--paper);
+  border-bottom: 2px solid var(--ink);
+}
+.reader-host { overflow-x: auto; padding: 1rem 0.5rem 3rem; }
+/* One page of the document: a white sheet of its real size, as on paper, in both themes. Until the page is drawn the
+   sheet says which page it will be. */
+.reader-page {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #fff;
+  color: oklch(0.45 0 0);
+  outline: 1px solid var(--image-outline);
+  outline-offset: -1px;
+}
+.reader-page:empty::before { content: "Page " attr(data-page); font-size: var(--fs-small); }
+
+/* The document's cover on a resource page: one large link to the reader. It keeps its own colours on hover. */
+.cover, .cover:hover { color: var(--ink); }
+@media (hover: hover) { .cover:hover { background: var(--raised); } }
+
+/* Forced colours (Windows contrast themes): the browser replaces the colours the page picked, but it keeps system
+   colours. So pills keep a visible edge, and "selected", "current" and "progress", which are drawn with a fill the
+   browser would otherwise remove, are drawn with Highlight. */
+@media (forced-colors: active) {
+  .btn, .btn-round, .chip, .filter-link, .type-tag { border: 2px solid ButtonText; }
+  .index-row { border-bottom-color: CanvasText; }
+  .choice:has(input:checked), .choice:has(input:checked) .choice-mark { border-color: Highlight; }
+  .choice:has(input:checked) .choice-mark::after { background: Highlight; }
+  .progress > span { background: Highlight; }
+  .nav-link[aria-current="page"], .filter-link[aria-current="true"], .filter-link[aria-current="page"], .btn-secondary[aria-current="page"] {
+    border-color: Highlight;
+    text-decoration: underline;
+  }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+}
